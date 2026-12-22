@@ -7,9 +7,10 @@ or any frequency on a 1-cent grid.
 
 > **Status: the C++ model port is partly done; there is no plugin yet.** The repository has two parts:
 >
-> 1. **The Python model** (`consonance/`, at the repository root). This is the reference the port is checked
->    against. It is working and its 59 tests pass. It is described below, and it is the same code as
->    [Stream-of-consonance](https://github.com/qualitycoding/Stream-of-consonance).
+> 1. **The Python model** (`vendor/stream-of-consonance`, a git submodule pinned to a commit of
+>    [Stream-of-consonance](https://github.com/qualitycoding/Stream-of-consonance) — currently `12ab82f`, D-982). This
+>    is the reference the port is checked against; it is listening-validated (D-917 in the oracle repository). pytest
+>    finds it through `pytest.ini`; scripts need `PYTHONPATH=vendor/stream-of-consonance`. It is described below.
 > 2. **The C++ port** (`vst/`). `vst/src/soc_core.cpp` ports the model, and `vst/tests/` holds golden fixtures
 >    and core tests. There is no JUCE plugin code, no audio output and no MPE output yet (`vst/plan/PLAN.md` has 18
 >    steps; the plugin steps are not done).
@@ -18,7 +19,10 @@ or any frequency on a 1-cent grid.
 
 I built the core tests in a scratch directory and ran them against `soc_core.cpp`:
 
-- **13 of 15 core tests pass.**
+- **Against the original fixtures (oracle `9c8e5e1`): 13 of 15 core tests pass.**
+- **Against the fixtures regenerated from the pinned oracle (`12ab82f`): 11 of 15 pass** — T-002, T-006, T-009 and
+  T-011 fail because `soc_core.cpp` still implements the pre-D-913 model (octave-chord scoring changed by up to 0.08).
+  Refreshing the port to the new spec is the follow-up tranche (D-982).
 - **T-011 fails** for one of five fixture streams (`free5_t1.6_seed7`): the C++ stream diverges from the
   Python one from its second note. The reasons are written up in `vst/TEST_CHALLENGE.md`.
 - **T-013 fails** on speed: scoring 2,401 free-mode candidates took about 59 ms on the machine I used, against a
