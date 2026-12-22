@@ -1,0 +1,3 @@
+# Keep LF endings in working trees on all platforms (Windows autocrlf otherwise breaks
+# frozen sha256 manifests and POSIX shell scripts).
+* text=auto eol=lf
