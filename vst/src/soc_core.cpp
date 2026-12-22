@@ -438,7 +438,7 @@ std::pair<std::vector<bool>, bool> chordTypeFromCents(const std::vector<double>&
     for (double x : centsAbs) {
         const double rel = x - lo;
         const double r = std::nearbyint(rel / 100.0);   // round-half-to-even, matching numpy/Python
-        if (std::fabs(rel - 100.0 * r) > kFamiliarityToleranceCents) return {pcs, false};
+        if (std::fabs(rel - 100.0 * r) > kFamiliarityToleranceCents + 1e-9) return {pcs, false};   // +1e-9 margin: Python TOLERANCE_MARGIN_CENTS (D-918/D-983)
         pcs[static_cast<std::size_t>(floorMod12(static_cast<long>(r)))] = true;
     }
     return {pcs, true};

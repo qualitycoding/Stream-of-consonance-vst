@@ -90,3 +90,11 @@ failure traces to the same 20-cent tolerance step:
   path and scalar `log2` in testing (deviations are either within ~3e-13 cents of exact 20.0 or at least 0.5 cents away).
   Applying that margin requires changing the oracle (`Stream-of-consonance`) and regenerating the VST fixtures, so it
   is awaiting owner sign-off rather than being applied unilaterally.
+
+
+## Resolution 2026-12-22 (D-983, oracle D-918)
+
+The proposed `1e-9`-cent margin was authorised by the owner and applied in both repositories (oracle PR #6 in
+`Stream-of-consonance`; submodule pin `da2852d` here). Golden fixtures were regenerated from `da2852d` and
+`FROZEN_MANIFEST.sha256` re-issued. With the refreshed C++ port, **all 15 core tests now pass (1036/1036 checks)**,
+including T-011. The earlier note above about awaiting owner sign-off is superseded by this resolution.
