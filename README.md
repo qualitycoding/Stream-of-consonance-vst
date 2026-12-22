@@ -20,9 +20,13 @@ or any frequency on a 1-cent grid.
 I built the core tests in a scratch directory and ran them against `soc_core.cpp`:
 
 - **Against the original fixtures (oracle `9c8e5e1`): 13 of 15 core tests pass.**
-- **Against the fixtures regenerated from the pinned oracle (`12ab82f`): 11 of 15 pass** — T-002, T-006, T-009 and
-  T-011 fail because `soc_core.cpp` still implements the pre-D-913 model (octave-chord scoring changed by up to 0.08).
-  Refreshing the port to the new spec is the follow-up tranche (D-982).
+- **Against the fixtures regenerated from the pinned oracle (`12ab82f`): 14 of 15 pass** (branch `feat/port-refresh-12ab82f`).
+  T-002, T-006 and T-009 pass after the port refresh (coincident-partial merging in roughness, pitch-class
+  de-duplication in harmonicity). T-013 passes on the machine tested (28.3 ms vs 40 ms budget).
+- **T-011 still fails** (stream sequence reproduction): `soc_core.cpp` matches the Python oracle's candidate scores to
+  ~1e-14 everywhere EXCEPT chords with an interval mathematically at exactly 20.0 cents from 12-TET. There the strict
+  `> 20` familiarity cutoff turns ~1e-13-cent log2 rounding differences between numpy's vectorised ufunc and scalar libm
+  into discrete branch flips (~0.79 score jump), which the sampler amplifies (see `vst/TEST_CHALLENGE.md` addendum).
 - **T-011 fails** for one of five fixture streams (`free5_t1.6_seed7`): the C++ stream diverges from the
   Python one from its second note. The reasons are written up in `vst/TEST_CHALLENGE.md`.
 - **T-013 fails** on speed: scoring 2,401 free-mode candidates took about 59 ms on the machine I used, against a
