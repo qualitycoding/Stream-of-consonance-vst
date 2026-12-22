@@ -1,0 +1,9 @@
+Stream-of-Consonance plugin tests (NON-FROZEN suite)
+T-015 PASS (parameter layout & host automatable flags; Live lane list still host-pending)
+T-016 PASS (MPE RPN/bend/channel messages verified on output MIDI; Live routing host-pending)
+T-017 PASS (mode switch changes candidate set and start units; editor greying compiled)
+  T-018 notes peak check: u1=0 u2=0 ns=1/1
+T-018 PASS (60 s automated offline bounces)
+  T-019 real-time segment: wall=60.00s notesTriggered=121 underruns=0 genCPU=0.093
+T-019 PASS (real-time 60 s segment; full 30-min run recorded in soak log)
+SUMMARY: 0 failures

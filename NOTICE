@@ -13,3 +13,11 @@ Used: composite regression coefficients (har_19_composite_coef); Hutchinson-Knop
 formulas (model-dycon.R); Milne/Harrison-Pearce pitch-class harmonicity (model-har18.R, hrep milne-pc-spectrum.R);
 Billboard chord-type counts (data/popular_1_pc_chord_type.rda, derived from the McGill Billboard corpus, Burgoyne 2011).
 Python code in this repository is an independent reimplementation, not a translation of the C++ sources.
+
+VST3 plugin component (`vst/`)
+------------------------------
+Links JUCE 8.0.15 (https://juce.com, https://github.com/juce-framework/JUCE). JUCE is dual-licensed under
+AGPLv3 or a commercial licence; this repository's personal/source-only usage selects the AGPLv3 option (A-010).
+Closed-source redistribution of plugin binaries requires a commercial JUCE licence or replacement of JUCE.
+JUCE also bundles the Steinberg VST3 SDK (Steinberg proprietary licence headers apply to VST3 interface headers).
+Also uses nlohmann/json (v3.11.3, MIT licence, header at `vst/third_party/json.hpp`) in build/test tooling.

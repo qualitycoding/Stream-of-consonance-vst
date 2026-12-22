@@ -35,9 +35,12 @@ The 15 core tests (T-000 … T-014) were compiled and red-verified during planni
 clean, load their fixtures, and fail only with not-implemented errors. The recorded output is
 `research/spikes/spike_03_red_verify_output.txt`.
 
-The plugin-level tests T-015 … T-020 are **specified but not red-verified**, because JUCE and a
-DAW could not be installed in the planning sandbox. This is risk R-005. S-009's `Done when`
-requires the implementer to red-verify them against stubs before implementing them.
+The plugin-level tests T-015 … T-020 are **not** part of `FROZEN_MANIFEST.sha256` (only the files listed
+under "What is frozen" below are covered). Their implementation lives in the separate, explicitly non-frozen
+suite `vst/tests/plugin/test_plugin.cpp` (T-015…T-019; T-020 is `pluginval` strictness 10, run separately).
+Red-verification against an S-009 skeleton processor was run on Linux JUCE 8.0.15 (R-005); see
+`vst/.checkpoints/plugin_tests_red.txt` and `plugin_tests_green.txt`. Windows MSVC and Ableton Live host checks
+are still required before marking the host-level Done-when gates passed.
 
 ## What is frozen, exactly
 `FROZEN_MANIFEST.sha256` is authoritative. As of this commit it covers exactly:
