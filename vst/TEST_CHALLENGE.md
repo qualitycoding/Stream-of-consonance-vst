@@ -72,3 +72,29 @@ not specific to this port.
 onward: the plugin's own bounce-reproducibility guarantee (SC-4 as experienced by a user, i.e.
 "the same automation bounces to the same audio twice") is unaffected, since it only requires
 matching *itself* run to run, not matching a specific Python-generated reference stream.
+
+
+## Addendum 2026-12-22 — after the port refresh to oracle `12ab82f`
+
+The C++ port was updated for D-913 (coincident-partial merging and pitch-class de-duplication). It now matches the
+Python oracle's `score_with_candidates` to ~1e-14 on every non-boundary candidate checked. T-011 still fails, and every
+failure traces to the same 20-cent tolerance step:
+
+- Across all five stream fixtures replayed over all steps, 647 of 29,337 candidate chords have a bass-relative interval
+  whose deviation from an integer multiple of 100 cents is within 1e-5 cents of exactly 20.0.
+- At those chords numpy's vectorised `log2` lands inside (`<= 20.0`) on 507 and outside (`> 20.0`) on 140; glibc scalar
+  `std::log2` disagrees on 140 of them. A constant tie-breaking rule (always inside or always outside) therefore cannot
+  reproduce numpy.
+- **Measured candidate fix:** adding a `1e-9`-cent margin to the cutoff (`> tolerance + 1e-9`, applied identically in
+  Python `familiarity.py` and C++ `chordTypeFromCents`) gave **0 disagreements out of 29,337** between numpy's vectorised
+  path and scalar `log2` in testing (deviations are either within ~3e-13 cents of exact 20.0 or at least 0.5 cents away).
+  Applying that margin requires changing the oracle (`Stream-of-consonance`) and regenerating the VST fixtures, so it
+  is awaiting owner sign-off rather than being applied unilaterally.
+
+
+## Resolution 2026-12-22 (D-983, oracle D-918)
+
+The proposed `1e-9`-cent margin was authorised by the owner and applied in both repositories (oracle PR #6 in
+`Stream-of-consonance`; submodule pin `da2852d` here). Golden fixtures were regenerated from `da2852d` and
+`FROZEN_MANIFEST.sha256` re-issued. With the refreshed C++ port, **all 15 core tests now pass (1036/1036 checks)**,
+including T-011. The earlier note above about awaiting owner sign-off is superseded by this resolution.

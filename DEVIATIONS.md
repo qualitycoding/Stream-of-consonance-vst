@@ -20,3 +20,14 @@
    is listening-validated (D-917). (c) `src/soc_core.cpp` still implements the pre-D-913 model, so T-002, T-006,
    T-009 and T-011 now fail against the regenerated fixtures; refreshing the port to the new spec is a follow-up tranche.
    pytest finds the oracle via `pytest.ini` (`pythonpath = vendor/stream-of-consonance`).
+
+6. **D-983 — familiarity margin + oracle bump to `da2852d`; T-011 now passes (owner-authorised Option B spec change, 2026-12-22).**
+   Companion to `D-982`. Root cause of the remaining T-011 failures (documented in `vst/TEST_CHALLENGE.md` and its
+   addendum) was the 20-cent familiarity cutoff at mathematically exact 20.0-cent deviations: numpy's vectorised `log2`
+   and scalar libm disagreed on ~1e-13-cent rounding there, and numpy itself split 507 inside / 140 outside. In
+   `Stream-of-consonance`, PR #6 (oracle D-918) added `TOLERANCE_MARGIN_CENTS = 1e-9` to the cutoff (`> tolerance + 1e-9`),
+   which gave 0 disagreements across 29,337 tested candidate evaluations and passed the R incon golden comparisons.
+   With owner authorisation (Option B) this repo bumped the oracle submodule pin from `12ab82f` to `da2852d` (contains
+   D-918), mirrored the same `+ 1e-9` margin in `soc_core.cpp`'s `chordTypeFromCents` (matching `TOLERANCE_MARGIN_CENTS`),
+   regenerated the golden fixtures from `da2852d`, and re-issued `FROZEN_MANIFEST.sha256` (spec change; `verify_frozen.sh`
+   passes). Result: **15 of 15 core tests pass (1036/1036 checks)**, including T-011 and T-013 (28.16 ms vs 40 ms).

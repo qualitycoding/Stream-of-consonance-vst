@@ -204,23 +204,63 @@ Partials chordPartials(const std::vector<double>& freqsHz, const Timbre& t, doub
     return out;
 }
 
-double hutchinsonTerm(double f1, double f2, double a1, double a2) {
+// Frequency-only factor of a Hutchinson pair term. Merging coincident partials changes
+// amplitudes ONLY (frequencies never move), so this factor is invariant under merging.
+double hutchShape(double f1, double f2) {
     const double d = std::fabs(f1 - f2);
     const double cbw = 1.72 * std::pow((f1 + f2) / 2.0, 0.65);
     const double y = d / cbw;
     if (y > 1.2) return 0.0;
     const double u = (y / 0.25) * std::exp(1.0 - y / 0.25);
-    return a1 * a2 * u * u;
+    return u * u;
+}
+
+double hutchinsonTerm(double f1, double f2, double a1, double a2) {
+    if (a1 == 0.0 || a2 == 0.0) return 0.0;
+    return a1 * a2 * hutchShape(f1, f2);
+}
+
+// Integer key for coincident-partial grouping: MIDI pitch * 1e6 rounded to nearest integer.
+// Integer keys make equality comparison exact (interference.py::_merge_coincident rounds to 6 decimals).
+long long partialKey(double f) {
+    return std::llround((69.0 + 12.0 * std::log2(f / 440.0)) * 1e6);
+}
+
+// hrep/incon merge: coincident partials combine amplitudes incoherently (sqrt(sum a^2)); the merged
+// amplitude sits on the first partial of each group and others get 0. sum(a^2) is unchanged.
+std::vector<double> mergedAmps(const std::vector<long long>& keys, const std::vector<double>& amps) {
+    const std::size_t k = keys.size();
+    std::vector<double> out(k, 0.0);
+    std::vector<bool> done(k, false);
+    for (std::size_t i = 0; i < k; ++i) {
+        if (done[i]) continue;
+        double sumsq = 0.0;
+        for (std::size_t j = i; j < k; ++j) {
+            if (!done[j] && keys[j] == keys[i]) {
+                sumsq += amps[j] * amps[j];
+                done[j] = true;
+            }
+        }
+        out[i] = std::sqrt(sumsq);
+    }
+    return out;
+}
+
+double roughnessOfMerged(const std::vector<double>& freq, const std::vector<double>& merged) {
+    const std::size_t k = freq.size();
+    double num = 0.0, den = 0.0;
+    for (std::size_t i = 0; i < k; ++i) den += merged[i] * merged[i];
+    for (std::size_t i = 0; i < k; ++i)
+        for (std::size_t j = i + 1; j < k; ++j)
+            num += hutchinsonTerm(freq[i], freq[j], merged[i], merged[j]);
+    return den > 0.0 ? num / den : 0.0;
 }
 
 double roughnessOfPartials(const Partials& p) {
-    double num = 0.0, den = 0.0;
-    const std::size_t k = p.freq.size();
-    for (std::size_t i = 0; i < k; ++i) den += p.amp[i] * p.amp[i];
-    for (std::size_t i = 0; i < k; ++i)
-        for (std::size_t j = i + 1; j < k; ++j)
-            num += hutchinsonTerm(p.freq[i], p.freq[j], p.amp[i], p.amp[j]);
-    return den > 0.0 ? num / den : 0.0;
+    std::vector<long long> keys;
+    keys.reserve(p.freq.size());
+    for (double f : p.freq) keys.push_back(partialKey(f));
+    return roughnessOfMerged(p.freq, mergedAmps(keys, p.amp));
 }
 
 }  // namespace
@@ -320,10 +360,36 @@ double klFromCorrelation(const std::array<double, kBins>& r, double normS, doubl
 
 }  // namespace
 
+constexpr double kPcToleranceCents = 1e-6;
+
+// Pitch classes (mod 1200) with duplicates removed (1e-6 cents tolerance, including across the octave wrap).
+std::vector<double> uniquePitchClasses(const std::vector<double>& cents) {
+    std::vector<double> pc;
+    pc.reserve(cents.size());
+    for (double c : cents) pc.push_back(wrapCents(c));
+    std::sort(pc.begin(), pc.end());
+    if (pc.empty()) return pc;
+    std::vector<double> out;
+    out.push_back(pc[0]);
+    for (std::size_t i = 1; i < pc.size(); ++i)
+        if (pc[i] - out.back() > kPcToleranceCents) out.push_back(pc[i]);
+    if (out.size() > 1 && out.back() - out.front() > 1200.0 - kPcToleranceCents) out.pop_back();
+    return out;
+}
+
+bool pcAlreadySounding(double candPc, const std::vector<double>& heldPc) {
+    for (double h : heldPc) {
+        double d = std::fabs(candPc - h);
+        d = std::min(d, 1200.0 - d);
+        if (d <= kPcToleranceCents) return true;
+    }
+    return false;
+}
+
 double harmonicityBits(const std::vector<double>& cents, const Timbre& t) {
     if (cents.empty()) throw std::invalid_argument("cents must be non-empty");
     for (double c : cents) if (!std::isfinite(c)) throw std::invalid_argument("cents must be finite");
-    const auto S = sumSpectra(cents, t);
+    const auto S = sumSpectra(uniquePitchClasses(cents), t);
     const auto T = noteSpectrumLiteral(0.0, t);   // the template: a single note at cents=0
     const auto r = circularCorrelate(S, T);
     return klFromCorrelation(r, norm(S), norm(T));
@@ -372,7 +438,7 @@ std::pair<std::vector<bool>, bool> chordTypeFromCents(const std::vector<double>&
     for (double x : centsAbs) {
         const double rel = x - lo;
         const double r = std::nearbyint(rel / 100.0);   // round-half-to-even, matching numpy/Python
-        if (std::fabs(rel - 100.0 * r) > kFamiliarityToleranceCents) return {pcs, false};
+        if (std::fabs(rel - 100.0 * r) > kFamiliarityToleranceCents + 1e-9) return {pcs, false};   // +1e-9 margin: Python TOLERANCE_MARGIN_CENTS (D-918/D-983)
         pcs[static_cast<std::size_t>(floorMod12(static_cast<long>(r)))] = true;
     }
     return {pcs, true};
@@ -509,7 +575,13 @@ struct CandidateScorer::Impl {
     // Per-candidate precomputation (constant across score() calls).
     std::vector<double> candFreq;                 // fundamental Hz per candidate
     std::vector<Partials> candPartials;            // this candidate's own partials
+    std::vector<std::vector<long long>> candKeys;    // roughness merge keys per candidate partial
     std::vector<double> candSelfRoughnessNum;      // sum over candidate-self pairs
+    std::vector<std::vector<double>> candSelfShape;  // p x p frequency-only pair factors per candidate
+    mutable std::vector<double> cachedHeldHz;        // held frequencies for the cached shape matrices
+    mutable bool shapeCacheValid = false;
+    mutable std::vector<double> gHeldMat;              // held x held shape factors
+    mutable std::vector<std::vector<double>> gCrossPerCand;  // per candidate: held x candidate shape factors
     std::vector<double> candSelfSumA2;             // sum(amp^2) over candidate's own partials
     std::vector<long> candBinShift;                // round(cents) mod kBins, when integral
     std::array<double, kBins> T0{};                // literal spectrum of a note at cents=0
@@ -538,6 +610,15 @@ struct CandidateScorer::Impl {
                 for (std::size_t j = i + 1; j < p.freq.size(); ++j)
                     selfNum += hutchinsonTerm(p.freq[i], p.freq[j], p.amp[i], p.amp[j]);
             }
+            std::vector<long long> keys;
+            for (double f : p.freq) keys.push_back(partialKey(f));
+            candKeys.push_back(std::move(keys));
+            const std::size_t np = p.freq.size();
+            std::vector<double> gself(np * np, 0.0);
+            for (std::size_t i = 0; i < np; ++i)
+                for (std::size_t j = 0; j < np; ++j)
+                    gself[i * np + j] = hutchShape(p.freq[i], p.freq[j]);
+            candSelfShape.push_back(std::move(gself));
             candSelfRoughnessNum.push_back(selfNum);
             candSelfSumA2.push_back(selfA2);
             candPartials.push_back(std::move(p));
@@ -578,27 +659,89 @@ std::vector<double> CandidateScorer::score(const std::vector<double>& heldCentsI
     if (!heldHz.empty()) validateFreqs(heldHz);
 
     Partials heldP = heldHz.empty() ? Partials{} : chordPartials(heldHz, im.timbre, kMaxHz);
-    double heldHeldNum = 0.0, heldSumA2 = 0.0;
-    for (std::size_t i = 0; i < heldP.freq.size(); ++i) {
-        heldSumA2 += heldP.amp[i] * heldP.amp[i];
-        for (std::size_t j = i + 1; j < heldP.freq.size(); ++j)
-            heldHeldNum += hutchinsonTerm(heldP.freq[i], heldP.freq[j], heldP.amp[i], heldP.amp[j]);
-    }
+    std::vector<long long> heldKeys;
+    heldKeys.reserve(heldP.freq.size());
+    for (double f : heldP.freq) heldKeys.push_back(partialKey(f));
 
-    const auto S0 = heldHz.empty() ? std::array<double, kBins>{} : sumSpectra(heldCentsIn, im.timbre);
-    const auto rS0 = heldHz.empty() ? std::array<double, kBins>{} : circularCorrelate(S0, im.templateSpec);
+    const auto heldPc = uniquePitchClasses(heldCentsIn);
+    const auto S0 = heldPc.empty() ? std::array<double, kBins>{} : sumSpectra(heldPc, im.timbre);
+    const auto rS0 = heldPc.empty() ? std::array<double, kBins>{} : circularCorrelate(S0, im.templateSpec);
 
     const auto famHeldCents = centsFromHz(heldHz, kModelRefHz);  // empty vector if no held notes
 
+    // Scratch buffers allocated once per score() call (NOT per candidate): heap allocation per
+    // candidate dominates T-013's 40 ms budget otherwise.
+    const std::size_t nHeldPartials = heldP.freq.size();
+    const std::size_t nCandPartials = im.candPartials[0].freq.size();
+    std::vector<double> cfreq(nHeldPartials + nCandPartials);
+    std::vector<double> camp(nHeldPartials + nCandPartials);
+    std::vector<double> mamp(nHeldPartials + nCandPartials);
+    std::vector<long long> ckeys(nHeldPartials + nCandPartials);
+    std::vector<unsigned char> done(nHeldPartials + nCandPartials);
+
+    // Frequency-only pair shape factors do not depend on merged amplitudes. Compute them once
+    // per (held, candidate) pair combination whenever `held` changes (in real-time use and in
+    // T-013's repeated passes `held` persists across calls), then each candidate pass only
+    // multiplies cached shape factors by the merged amplitudes.
+    if (!im.shapeCacheValid || im.cachedHeldHz != heldHz) {
+        im.gHeldMat.assign(nHeldPartials * nHeldPartials, 0.0);
+        for (std::size_t a = 0; a < nHeldPartials; ++a)
+            for (std::size_t b = a + 1; b < nHeldPartials; ++b) {
+                const double g = hutchShape(heldP.freq[a], heldP.freq[b]);
+                im.gHeldMat[a * nHeldPartials + b] = g;
+                im.gHeldMat[b * nHeldPartials + a] = g;
+            }
+        im.gCrossPerCand.assign(n, {});
+        for (std::size_t i = 0; i < n; ++i) {
+            const auto& cp = im.candPartials[i];
+            std::vector<double> gc(nHeldPartials * cp.freq.size(), 0.0);
+            for (std::size_t a = 0; a < nHeldPartials; ++a)
+                for (std::size_t b = 0; b < cp.freq.size(); ++b)
+                    gc[a * cp.freq.size() + b] = hutchShape(heldP.freq[a], cp.freq[b]);
+            im.gCrossPerCand[i] = std::move(gc);
+        }
+        im.cachedHeldHz = heldHz;
+        im.shapeCacheValid = true;
+    }
+    std::copy(heldP.freq.begin(), heldP.freq.end(), cfreq.begin());
+    std::copy(heldP.amp.begin(), heldP.amp.end(), camp.begin());
+    std::copy(heldKeys.begin(), heldKeys.end(), ckeys.begin());
+
     for (std::size_t i = 0; i < n; ++i) {
-        // --- roughness: held-held (shared) + held-candidate cross + candidate-self --------
-        double crossNum = 0.0;
+        // --- roughness: coincident-partial merging must run on the WHOLE chord (merged partials
+        // sit at one position with sqrt(a1^2+a2^2) amplitude, which changes pair terms with third
+        // partials nonlinearly), so per-note precomputed pair sums cannot be added up. ---------
         const auto& cp = im.candPartials[i];
-        for (std::size_t a = 0; a < heldP.freq.size(); ++a)
-            for (std::size_t b = 0; b < cp.freq.size(); ++b)
-                crossNum += hutchinsonTerm(heldP.freq[a], cp.freq[b], heldP.amp[a], cp.amp[b]);
-        const double num = heldHeldNum + crossNum + im.candSelfRoughnessNum[i];
-        const double den = heldSumA2 + im.candSelfSumA2[i];
+        std::copy(cp.freq.begin(), cp.freq.end(), cfreq.begin() + nHeldPartials);
+        std::copy(cp.amp.begin(), cp.amp.end(), camp.begin() + nHeldPartials);
+        std::copy(im.candKeys[i].begin(), im.candKeys[i].end(), ckeys.begin() + nHeldPartials);
+        const std::size_t kTot = nHeldPartials + cp.freq.size();
+        std::fill(done.begin(), done.end(), static_cast<unsigned char>(0));
+        for (std::size_t a = 0; a < kTot; ++a) {
+            if (done[a]) { mamp[a] = 0.0; continue; }
+            double sumsq = 0.0;
+            for (std::size_t b = a; b < kTot; ++b)
+                if (!done[b] && ckeys[b] == ckeys[a]) { sumsq += camp[b] * camp[b]; done[b] = 1; }
+            mamp[a] = std::sqrt(sumsq);
+        }
+        double num = 0.0, den = 0.0;
+        for (std::size_t a = 0; a < kTot; ++a) den += mamp[a] * mamp[a];
+        // Pair terms use the cached frequency-only shape factors (merging never moves frequencies).
+        const std::size_t np = cp.freq.size();
+        const auto& gc = im.gCrossPerCand[i];
+        for (std::size_t a = 0; a < nHeldPartials; ++a) {
+            for (std::size_t b = a + 1; b < nHeldPartials; ++b)
+                num += mamp[a] * mamp[b] * im.gHeldMat[a * nHeldPartials + b];
+            for (std::size_t b = 0; b < np; ++b) {
+                const std::size_t j = nHeldPartials + b;
+                num += mamp[a] * mamp[j] * gc[a * np + b];
+            }
+        }
+        for (std::size_t a = 0; a < np; ++a)
+            for (std::size_t b = a + 1; b < np; ++b) {
+                const std::size_t ia = nHeldPartials + a, ib = nHeldPartials + b;
+                num += mamp[ia] * mamp[ib] * im.candSelfShape[i][a * np + b];
+            }
         const double roughness = den > 0.0 ? num / den : 0.0;
 
         // --- harmonicity: rotation + correlation-linearity ---------------------------------
@@ -606,15 +749,17 @@ std::vector<double> CandidateScorer::score(const std::vector<double>& heldCentsI
         if (im.candCentsIntegral) {
             std::array<double, kBins> S{};
             std::array<double, kBins> r{};
+            // A candidate whose pitch class is already sounding adds nothing (D-913 dedup).
+            const bool dup = pcAlreadySounding(wrapCents(im.candCents[i]), heldPc);
             const int k = static_cast<int>(im.candBinShift[i]);
             for (int b = 0; b < kBins; ++b) {
                 const int shiftIdx = ((b - k) % kBins + kBins) % kBins;   // (b - k) mod kBins
                 S[static_cast<std::size_t>(b)] =
-                    (heldHz.empty() ? 0.0 : S0[static_cast<std::size_t>(b)]) +
-                    im.T0[static_cast<std::size_t>(shiftIdx)];
+                    (heldPc.empty() ? 0.0 : S0[static_cast<std::size_t>(b)]) +
+                    (dup ? 0.0 : im.T0[static_cast<std::size_t>(shiftIdx)]);
                 r[static_cast<std::size_t>(b)] =
-                    (heldHz.empty() ? 0.0 : rS0[static_cast<std::size_t>(b)]) +
-                    im.rT0[static_cast<std::size_t>(shiftIdx)];
+                    (heldPc.empty() ? 0.0 : rS0[static_cast<std::size_t>(b)]) +
+                    (dup ? 0.0 : im.rT0[static_cast<std::size_t>(shiftIdx)]);
             }
             harm = klFromCorrelation(r, norm(S), im.normT);
         } else {

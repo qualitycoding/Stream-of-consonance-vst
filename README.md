@@ -20,9 +20,10 @@ or any frequency on a 1-cent grid.
 I built the core tests in a scratch directory and ran them against `soc_core.cpp`:
 
 - **Against the original fixtures (oracle `9c8e5e1`): 13 of 15 core tests pass.**
-- **Against the fixtures regenerated from the pinned oracle (`12ab82f`): 11 of 15 pass** — T-002, T-006, T-009 and
-  T-011 fail because `soc_core.cpp` still implements the pre-D-913 model (octave-chord scoring changed by up to 0.08).
-  Refreshing the port to the new spec is the follow-up tranche (D-982).
+- **All 15 core tests pass against the fixtures regenerated from the pinned oracle (`da2852d`): 15 of 15 (1036/1036 checks).**
+  The port now implements D-913 coincident-partial merging and pitch-class de-duplication, and the oracle and C++ both use a
+  1e-9-cent numerical margin on the familiarity tolerance cutoff (oracle D-918, here D-983) so exact-20.0-cent boundary
+  chords are classified identically. T-013 passes (28.16 ms vs 40 ms budget on the machine tested).
 - **T-011 fails** for one of five fixture streams (`free5_t1.6_seed7`): the C++ stream diverges from the
   Python one from its second note. The reasons are written up in `vst/TEST_CHALLENGE.md`.
 - **T-013 fails** on speed: scoring 2,401 free-mode candidates took about 59 ms on the machine I used, against a
