@@ -15,8 +15,11 @@ MIDI note or as a frequency in Hz, chosen by a Note/Frequency switch that **also
 whether candidate pitches are 12-TET notes or any frequency on a 1-cent grid. The plugin
 synthesises the stream itself and simultaneously emits it as MPE MIDI.
 
-The consonance model already exists and is correct: it is the Python package in this repository's
-root, frozen, and it is your oracle. Your job is a faithful C++ port plus the plugin around it.
+The consonance model already exists and is correct: it is the pinned submodule at
+`vendor/stream-of-consonance` (commit `12ab82f`, D-982), and it is your oracle. Your job is a faithful C++ port
+plus the plugin around it. Note the port currently targets the OLDER spec (pre-D-913): T-002, T-006, T-009 and
+T-011 fail against the current fixtures until the port is refreshed. Bumping the oracle pin is a spec change:
+regenerate fixtures, re-issue `FROZEN_MANIFEST.sha256`, record a deviation.
 
 ## Reading order
 

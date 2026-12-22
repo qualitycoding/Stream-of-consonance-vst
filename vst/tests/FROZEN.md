@@ -9,8 +9,13 @@ may not regenerate a fixture. The fixtures are the specification: regenerating t
 what the software is supposed to do.
 
 ## Why the fixtures are the specification
-They are golden values captured from the frozen Python `consonance` package at commit `9c8e5e1`,
-which is the reference implementation. The C++ port is correct exactly insofar as it reproduces
+They are golden values captured from the frozen Python `consonance` package. Up to 2026-12-22
+they were captured at commit `9c8e5e1`; on 2026-12-22 they were regenerated from the pinned-oracle
+submodule at commit `12ab82f` (owner-ordered spec change, D-982; `12ab82f` is listening-validated
+via D-917 in the oracle repository). The C++ port (`src/soc_core.cpp`) still implements the pre-D-913
+model, so T-002, T-006, T-009 and T-011 fail against the regenerated fixtures until the port is
+refreshed to the new spec; that refresh is a follow-up tranche. `FROZEN_MANIFEST.sha256` was
+re-issued as part of D-982. The C++ port is correct exactly insofar as it reproduces
 them. `tests/make_fixtures.py` records how they were produced; it is committed for auditability,
 not for routine use.
 

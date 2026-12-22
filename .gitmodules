@@ -1,0 +1,3 @@
+[submodule "vendor/stream-of-consonance"]
+	path = vendor/stream-of-consonance
+	url = https://github.com/qualitycoding/Stream-of-consonance
