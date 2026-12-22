@@ -127,3 +127,11 @@ here rather than halting. None of these touches frozen tests, the model's numeri
 * **MPE note-off note numbers.** Member note-offs send the actual MIDI note allocated to that channel (not a
   hardcoded note number), and use CC 123 all-notes-off on restart. RPN null (CC 101/100 = 127) is sent after each
   RPN block. Exact RPN sequence recorded in `vst/.checkpoints/mpe_rpn_sequence.txt`.
+
+* **T-020 `pluginval` run on Linux venue (not Windows sign-off).** `pluginval --strictness-level 10 --validate`
+  on the Linux VST3 build exited **0 (`SUCCESS`)**, saved to `vst/.checkpoints/pluginval_linux_output.txt` (deliberately
+  named `_linux` so it cannot be mistaken for S-015's Windows `pluginval_output.txt`). Also passed Steinberg's VST3
+  validator step, plugin state save/restore, automation across all default sample rates and block sizes, and
+  parameter fuzzing. Windows pluginval on the MSVC Release VST3 remains required for T-020's target sign-off.
+* **Partial soak CSV naming.** The 60 s real-time summary is saved to `soak_segment_60s_log.csv` rather than S-016's
+  `soak_log.csv`, so an unrun 30-minute host soak cannot be mistaken for a completed one.

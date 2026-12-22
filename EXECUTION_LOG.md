@@ -57,3 +57,6 @@ consonance and underrun readouts).
 - `verify_frozen.sh` OK; frozen core suite **15/15 pass** (`soc_core.h` and `test_core.cpp` untouched).
 - Still pending on target Windows host (NOT claimed passed): MSVC Release x64 build, Live 12 lane list & MPE routing
   & save/reload, Windows pluginval, full 30-min real-time soak (S-016), S-017 release sign-off, S-RETRO/S-KNOW G-003.
+
+- `pluginval --strictness-level 10` on the Linux VST3 (`xvfb-run -a -s "-ac"`): **exit 0, SUCCESS** — logged in
+  `vst/.checkpoints/pluginval_linux_output.txt` (Linux venue only; Windows pluginval + Live checks still open for T-020).

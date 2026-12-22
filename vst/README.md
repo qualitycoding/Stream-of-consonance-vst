@@ -18,8 +18,8 @@ the same stream as **MPE MIDI**.
 The **C++ core model port** passes all **15/15 frozen core tests** against the Python oracle submodule
 (`vendor/stream-of-consonance`, pinned at `da2852d`). Plugin code for S-009…S-014 (parameters, background
 generator thread + lookahead queue, additive synth, MPE output, transport/ppq sync, editor) is implemented.
-It was built and verified on **Linux JUCE 8.0.15** (including `pluginval` strictness 10 on the Linux VST3 where
-noted in `vst/.checkpoints/`). **Windows MSVC x64 release verification, Ableton Live 12 parameter-lane and
+It was built and verified on **Linux JUCE 8.0.15** — including `pluginval --strictness-level 10` on the Linux VST3,
+which exited **0 (SUCCESS)** (`vst/.checkpoints/pluginval_linux_output.txt`). **Windows MSVC x64 release verification, Ableton Live 12 parameter-lane and
 MPE-routing checks, and the full 30-minute real-time soak on the target Windows host are still required**
 (see `vst/.checkpoints/state.json` and root `EXECUTION_LOG.md`).
 
