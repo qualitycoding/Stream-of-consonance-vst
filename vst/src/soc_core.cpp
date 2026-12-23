@@ -30,31 +30,60 @@ namespace soc {
 
 namespace {
 
-constexpr __uint128_t kPcgMultiplier =
-    (static_cast<__uint128_t>(0x2360ED051FC65DA4ULL) << 64) | 0x4385DF649FCCF645ULL;
+struct U128 {
+    std::uint64_t hi, lo;
+};
+
+// Full 64x64 -> 128 unsigned multiply, portable across MSVC/GCC/Clang
+// (GCC/Clang could use __uint128_t, but the 32-bit limb decomposition keeps
+// the Windows build identical without an ifdef).
+U128 mul64x64(std::uint64_t a, std::uint64_t b) {
+    const std::uint64_t aLo = a & 0xFFFFFFFFull, aHi = a >> 32;
+    const std::uint64_t bLo = b & 0xFFFFFFFFull, bHi = b >> 32;
+    const std::uint64_t p0 = aLo * bLo, p1 = aLo * bHi, p2 = aHi * bLo, p3 = aHi * bHi;
+    const std::uint64_t u = (p1 & 0xFFFFFFFFull) + (p2 & 0xFFFFFFFFull);
+    const std::uint64_t lo = p0 + (u << 32);
+    return { p3 + (p1 >> 32) + (p2 >> 32) + (u >> 32) + ((lo < p0) ? 1u : 0u), lo };
+}
+
+// Low 128 bits of a 128x128 unsigned multiply -- the PCG LCG only needs the
+// state modulo 2^128.
+U128 mul128(U128 a, U128 b) {
+    const U128 ll = mul64x64(a.lo, b.lo);
+    const U128 lh = mul64x64(a.lo, b.hi);
+    const U128 hl = mul64x64(a.hi, b.lo);
+    return { ll.hi + lh.lo + hl.lo, ll.lo };
+}
+
+U128 add128(U128 a, U128 b) {
+    const std::uint64_t lo = a.lo + b.lo;
+    return { a.hi + b.hi + ((lo < a.lo) ? 1u : 0u), lo };
+}
+
+constexpr U128 kPcgMultiplier{0x2360ED051FC65DA4ull, 0x4385DF649FCCF645ull};
 
 std::uint64_t rotr64(std::uint64_t v, unsigned rot) {
     rot &= 63u;
     return rot ? ((v >> rot) | (v << (64u - rot))) : v;
 }
 
-std::uint64_t pcgOutputXslRr(__uint128_t state) {
-    const auto hi = static_cast<std::uint64_t>(state >> 64);
-    const auto lo = static_cast<std::uint64_t>(state);
-    const auto rot = static_cast<unsigned>(state >> 122);   // top 6 bits of the 128-bit state
-    return rotr64(hi ^ lo, rot);
+std::uint64_t pcgOutputXslRr(U128 state) {
+    const auto rot = static_cast<unsigned>(state.hi >> 58);   // top 6 bits of the 128-bit state
+    return rotr64(state.hi ^ state.lo, rot);
 }
 
-__uint128_t parseHex128(const std::string& hexStr) {
+U128 parseHex128(const std::string& hexStr) {
     std::string s = hexStr;
     if (s.size() > 1 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) s = s.substr(2);
-    __uint128_t v = 0;
+    U128 v{0, 0};
     for (char c : s) {
-        v <<= 4;
-        if (c >= '0' && c <= '9') v |= static_cast<unsigned>(c - '0');
-        else if (c >= 'a' && c <= 'f') v |= static_cast<unsigned>(c - 'a' + 10);
-        else if (c >= 'A' && c <= 'F') v |= static_cast<unsigned>(c - 'A' + 10);
-        // any other character (shouldn't occur in a well-formed fixture) is silently skipped
+        unsigned n;
+        if (c >= '0' && c <= '9') n = static_cast<unsigned>(c - '0');
+        else if (c >= 'a' && c <= 'f') n = static_cast<unsigned>(c - 'a' + 10);
+        else if (c >= 'A' && c <= 'F') n = static_cast<unsigned>(c - 'A' + 10);
+        else continue;  // shouldn't occur in a well-formed fixture
+        v.hi = (v.hi << 4) | (v.lo >> 60);
+        v.lo = (v.lo << 4) | n;
     }
     return v;
 }
@@ -113,8 +142,11 @@ std::vector<std::uint32_t> generateStateU32(const std::array<std::uint32_t, 4>& 
 
 Pcg64 Pcg64::fromState(const std::string& state128Hex, const std::string& inc128Hex) {
     Pcg64 rng;
-    rng.state_ = parseHex128(state128Hex);
-    rng.inc_ = parseHex128(inc128Hex);
+    const U128 st = parseHex128(state128Hex), ic = parseHex128(inc128Hex);
+    rng.stateHi_ = st.hi;
+    rng.stateLo_ = st.lo;
+    rng.incHi_ = ic.hi;
+    rng.incLo_ = ic.lo;
     return rng;
 }
 
@@ -130,21 +162,27 @@ Pcg64 Pcg64::fromNumpySeed(std::uint64_t seed) {
         u64[static_cast<std::size_t>(i)] =
             static_cast<std::uint64_t>(words32[static_cast<std::size_t>(2 * i)]) |
             (static_cast<std::uint64_t>(words32[static_cast<std::size_t>(2 * i + 1)]) << 32);
-    const __uint128_t initstate = (static_cast<__uint128_t>(u64[0]) << 64) | u64[1];
-    const __uint128_t initseq = (static_cast<__uint128_t>(u64[2]) << 64) | u64[3];
+    const U128 initstate{u64[0], u64[1]};
+    const U128 initseq{u64[2], u64[3]};
 
     Pcg64 rng;
-    rng.inc_ = (initseq << 1) | 1;
-    rng.state_ = 0;
-    rng.state_ = rng.state_ * kPcgMultiplier + rng.inc_;
-    rng.state_ = rng.state_ + initstate;
-    rng.state_ = rng.state_ * kPcgMultiplier + rng.inc_;
+    const U128 inc = add128({(initseq.hi << 1) | (initseq.lo >> 63), initseq.lo << 1}, {0, 1});
+    rng.incHi_ = inc.hi;
+    rng.incLo_ = inc.lo;
+    U128 st{0, 0};
+    st = add128(mul128(st, kPcgMultiplier), inc);
+    st = add128(st, initstate);
+    st = add128(mul128(st, kPcgMultiplier), inc);
+    rng.stateHi_ = st.hi;
+    rng.stateLo_ = st.lo;
     return rng;
 }
 
 std::uint64_t Pcg64::nextUint64() {
-    state_ = state_ * kPcgMultiplier + inc_;   // advance first ...
-    return pcgOutputXslRr(state_);              // ... then output from the new state
+    const U128 st = add128(mul128({stateHi_, stateLo_}, kPcgMultiplier), {incHi_, incLo_});
+    stateHi_ = st.hi;                          // advance first ...
+    stateLo_ = st.lo;
+    return pcgOutputXslRr(st);                 // ... then output from the new state
 }
 
 double Pcg64::nextDouble() {
@@ -933,5 +971,3 @@ std::vector<double> generateStream(const CandidateScorer& scorer, const StreamCo
 }
 
 }  // namespace soc
-
-
