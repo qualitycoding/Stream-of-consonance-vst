@@ -127,7 +127,6 @@ here rather than halting. None of these touches frozen tests, the model's numeri
 * **MPE note-off note numbers.** Member note-offs send the actual MIDI note allocated to that channel (not a
   hardcoded note number), and use CC 123 all-notes-off on restart. RPN null (CC 101/100 = 127) is sent after each
   RPN block. Exact RPN sequence recorded in `vst/.checkpoints/mpe_rpn_sequence.txt`.
-
 * **T-020 `pluginval` run on Linux venue (not Windows sign-off).** `pluginval --strictness-level 10 --validate`
   on the Linux VST3 build exited **0 (`SUCCESS`)**, saved to `vst/.checkpoints/pluginval_linux_output.txt` (deliberately
   named `_linux` so it cannot be mistaken for S-015's Windows `pluginval_output.txt`). Also passed Steinberg's VST3
@@ -135,3 +134,11 @@ here rather than halting. None of these touches frozen tests, the model's numeri
   parameter fuzzing. Windows pluginval on the MSVC Release VST3 remains required for T-020's target sign-off.
 * **Partial soak CSV naming.** The 60 s real-time summary is saved to `soak_segment_60s_log.csv` rather than S-016's
   `soak_log.csv`, so an unrun 30-minute host soak cannot be mistaken for a completed one.
+* **MSVC portability: `__uint128_t` removed from PCG64 (frozen-header repair, owner-authorised via
+  "push the patch to the remote").** The PCG64 128-bit LCG state was stored in GCC/Clang's `__uint128_t`,
+  which MSVC does not provide — every Windows translation unit failed at `soc_core.h`. The state is now two
+  hi/lo `std::uint64_t` words per member (`stateHi_/stateLo_/incHi_/incLo_`) with portable 32-bit-limb
+  `mul64x64`/`mul128`/`add128` helpers. Verified bit-identical to numpy PCG64 (`random_raw` and `random()`
+  for seeds 0, 1, 7, 42, 9999, 2^32-1) and the frozen suite re-ran green on this venue: 15/15 tests,
+  1036/1036 checks. Only `soc_core.h`'s hash changed in `FROZEN_MANIFEST.sha256`; `test_core.cpp` and all
+  fixtures are untouched. No behavioural change (D-005 bit-identical streams preserved).
