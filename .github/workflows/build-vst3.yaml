@@ -1,0 +1,69 @@
+name: Build VST3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'vst/**'
+      - '.github/workflows/build-vst3.yml'
+  workflow_dispatch:
+
+# Builds unsigned VST3 bundles for each target architecture.
+# JUCE pinned to tag 8.0.15 (commit 91ad83ae34a81e0833b1a2b0866f54846370ae53),
+# matching the version validated in vst/DEVIATIONS.md.
+# macOS bundles are NOT codesigned/notarised (requires repo secrets).
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x64
+          - os: macos-14
+            name: macos-arm64
+          - os: macos-13
+            name: macos-x64
+          - os: ubuntu-latest
+            name: linux-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install JUCE 8.0.15 (pinned)
+        run: git clone --depth 1 --branch 8.0.15 https://github.com/juce-framework/JUCE "${{ github.workspace }}/JUCE"
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libasound2-dev libxrandr-dev libxinerama-dev libxcursor-dev \
+            libxrender-dev libx11-dev libxext-dev libxi-dev \
+            libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
+
+      - name: Configure
+        run: >-
+          cmake -S vst -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DJUCE_PATH="${{ github.workspace }}/JUCE"
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target StreamOfConsonance_VST3
+
+      - name: Locate VST3 bundle
+        id: locate
+        shell: bash
+        run: |
+          bundle=$(find build -type d -name "*.vst3" | head -n1)
+          test -n "$bundle"
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StreamOfConsonance-${{ matrix.name }}
+          path: ${{ steps.locate.outputs.bundle }}
+          if-no-files-found: error
