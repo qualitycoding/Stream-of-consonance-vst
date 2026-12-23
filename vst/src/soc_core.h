@@ -124,7 +124,10 @@ public:
     std::uint64_t nextUint64();
     double nextDouble();                 // (x >> 11) * 2^-53, as numpy Generator.random()
 private:
-    __uint128_t state_ = 0, inc_ = 0;
+    // 128-bit LCG state as hi/lo 64-bit words: portable across MSVC, which lacks
+    // the GCC __uint128_t extension. Semantics identical to the old type (D-005).
+    std::uint64_t stateHi_ = 0, stateLo_ = 0;
+    std::uint64_t incHi_ = 0, incLo_ = 0;
 };
 
 // ---------------------------------------------------------------------------------------
