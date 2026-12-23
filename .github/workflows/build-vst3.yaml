@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'vst/**'
-      - '.github/workflows/build-vst3.yml'
+      - '.github/workflows/build-vst3.yaml'
   workflow_dispatch:
 
 # Builds unsigned VST3 bundles for each target architecture.
