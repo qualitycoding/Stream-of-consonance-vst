@@ -1,0 +1,8 @@
+metric,value
+# Partial real-time segment only (60 s) — NOT S-016's 30-minute soak_log.csv
+wall_seconds,60.00
+notes_triggered,121
+underruns,0
+generator_cpu_fraction_of_one_core,0.093
+mode,free 1-cent
+automation,consonance 0.05 Hz triangle across -0.7..2.2

@@ -1,0 +1,11 @@
+MPE lower-zone setup bytes emitted on prepareToPlay (MpeOutput::prepare, D-006):
+channel 1: status 0xB0 controller 101 value 0
+channel 1: status 0xB0 controller 100 value 6
+channel 1: status 0xB0 controller 6 value 15
+channel 1: status 0xB0 controller 38 value 0
+channel 1: status 0xB0 controller 101 value 0
+channel 1: status 0xB0 controller 100 value 0
+channel 1: status 0xB0 controller 6 value 2
+channel 1: status 0xB0 controller 38 value 0
+channel 1: status 0xB0 controller 101 value 127
+channel 1: status 0xB0 controller 100 value 127

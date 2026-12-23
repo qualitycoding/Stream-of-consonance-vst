@@ -16,10 +16,10 @@ whether candidate pitches are 12-TET notes or any frequency on a 1-cent grid. Th
 synthesises the stream itself and simultaneously emits it as MPE MIDI.
 
 The consonance model already exists and is correct: it is the pinned submodule at
-`vendor/stream-of-consonance` (commit `12ab82f`, D-982), and it is your oracle. Your job is a faithful C++ port
-plus the plugin around it. Note the port currently targets the OLDER spec (pre-D-913): T-002, T-006, T-009 and
-T-011 fail against the current fixtures until the port is refreshed. Bumping the oracle pin is a spec change:
-regenerate fixtures, re-issue `FROZEN_MANIFEST.sha256`, record a deviation.
+`vendor/stream-of-consonance` (commit `da2852d` — listening-validated model plus D-918's 1e-9-cent familiarity margin), and it is your oracle. The C++ port is refreshed and **15/15 core tests pass**
+(D-983). Bumping the oracle pin remains a spec change: regenerate fixtures, re-issue `FROZEN_MANIFEST.sha256`,
+record a deviation. S-009…S-014 plugin code is implemented and tested on Linux JUCE 8.0.15 (see `vst/README.md`
+and root `EXECUTION_LOG.md`); Windows MSVC + Ableton Live host gates and S-016 full soak remain open.
 
 ## Reading order
 

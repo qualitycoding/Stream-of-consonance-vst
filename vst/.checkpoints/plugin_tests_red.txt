@@ -1,0 +1,18 @@
+Stream-of-Consonance plugin tests (NON-FROZEN suite)
+T-015 PASS (parameter layout & host automatable flags; Live lane list still host-pending)
+  FAIL: MPE zone RPN 6 emitted
+  FAIL: MPE bend range RPN 0 (±2) emitted
+  FAIL: MPE noteOn messages emitted
+  FAIL: MPE pitch bend messages emitted
+T-016 FAIL (MPE RPN/bend/channel messages verified on output MIDI; Live routing host-pending)
+  FAIL: Frequency mode -> free candidates
+  FAIL: free 1-cent candidate set much larger than standard
+T-017 FAIL (mode switch changes candidate set and start units; editor greying compiled)
+  FAIL: offline bounce produced non-silent audio
+  T-018 notes peak check: u1=0 u2=0 ns=0/0
+T-018 FAIL (60 s automated offline bounces)
+  T-019 real-time segment: wall=60.01s notesTriggered=0 underruns=0 genCPU=0.000
+  FAIL: generator produced expected note count in real time
+  FAIL: generator CPU below 25% of one core
+T-019 FAIL (real-time 60 s segment; full 30-min run recorded in soak log)
+SUMMARY: 9 failures

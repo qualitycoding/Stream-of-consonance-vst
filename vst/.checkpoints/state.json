@@ -1,17 +1,17 @@
 {
  "artifacts": {
-  "vst/.checkpoints/state.json": "b0e02397145fffba04bbb1712594a3f653009ed5ccdfa095fbe188ed8fe98e2a",
+  "vst/.checkpoints/state.json": "5c4b6d1752751a2255e8dc539fa8b8649a28904500d763cb6199b6cab81934f7",
   "vst/.gitignore": "27082bc6860f057230769fab37b9dbb87ed12535fb3a48ee0686b57c03b16ee4",
-  "vst/DEVIATIONS.md": "9ed01833918f689187965a56e951192b8e603c29f0a7fbae4a8239f5cd57cb15",
-  "vst/HANDOFF.md": "161fca5842784a3237adefe8b67aefee973270ac5e5720cd4628f91c9c7f6897",
+  "vst/DEVIATIONS.md": "384d9e45f6bac9045965cfc19422add77cccdb9ce1e93abb4e1275f6b0183903",
+  "vst/HANDOFF.md": "4f381d387f73cc746e07211b5a7ebfa305965663ba73db1a6181af80f3935eaa",
   "vst/INTERFACE_AMENDMENT.md": "643fe1be793902ba2369cd4ef6d16f392be4a22da371b178bffe318e28a8302b",
-  "vst/TEST_CHALLENGE.md": "56f12962ff99a19032758dfaa4b3feab9b883553cc8d526f4ac021447d99080b",
-  "vst/plan/ASSUMPTIONS.md": "7b8e12375b833ab9df45bdea02af2f92b3d32bf40ce8dca4b71f456d7b4d12a7",
-  "vst/plan/DECISIONS.md": "a9ca892c3aefa07c7156de602c6a7307bf5f8860df451a085eba348149e525d9",
+  "vst/TEST_CHALLENGE.md": "7d12f9b34620db9e3979829333088a6acc591654ac60296150403dac64a16c86",
+  "vst/plan/ASSUMPTIONS.md": "2ea6c043c7ad62e7533a36b3ae240355a6d3fdb55a927fed019177028e81923e",
+  "vst/plan/DECISIONS.md": "e943fac2c3408ff3de961b3c69bab4790b2440ae097aa557697d53a9add604d0",
   "vst/plan/ENVIRONMENT.md": "9853d2b1346a94aa03ad5767cf02ba4e8c39a2e9b8c522506fbef2c3d1341c7f",
-  "vst/plan/PLAN.md": "f8e04b9599cb4527cfb82ca858f0904b2487a91e8dce94ffcb192dd0d83acf50",
-  "vst/plan/TRACEABILITY.md": "0c5c57d42564d83dd8791d65488b69bf5f69669d8bb061546802a9166c8134ea",
-  "vst/premortem/RISK_REGISTER.md": "55a314c473137799da9fc88880696865adfd7b021e1db9f803d184fc23e008f2",
+  "vst/plan/PLAN.md": "a8c11404c87789941a21495760e8d74f7ba2c53d8d99c69dc79ea10f13bbe7a8",
+  "vst/plan/TRACEABILITY.md": "b456cb091079b93417d68bf4fc585f564f2256162db984cad934f4abbcf908ed",
+  "vst/premortem/RISK_REGISTER.md": "bf57ec64c014a6692930a902e0a46d9292b3825fa40092b2f7f9ef95d5b200b7",
   "vst/premortem/round-1.md": "36fbd7d473389e391df2a3a039da9e403a7f8c2142da759869d466b904d6a2a0",
   "vst/premortem/round-2.md": "779a9d95d4e41f688e16f6038f276480a774511b09743adc2a0b5a9cf34144a3",
   "vst/research/QUESTIONS.md": "bda0eeb4a3014ffaa0c16106ceab1be5642a5f8203c8982c4a6d498f58548ec2",
@@ -27,29 +27,43 @@
   "vst/research/spikes/spike_04_seedsequence.py": "187f1887f8801bca2108af879222e52e45a72e5cc9e024e91d2fb7cd219e1c16",
   "vst/research/spikes/spike_05_familiarity_offset.py": "b1721c90bc0e1038b79e362191e836ab0d354f20284827c7cacbc2f7fedf0367",
   "vst/src/soc_billboard.inc": "5377212ca9a90389549631788b16d18ce1f0cca22e40fc81958466e6ed0deaf3",
-  "vst/src/soc_core.cpp": "8ed1b6c93d14c549fd73030d2d1c82892e19732929cf42ad0d7d8d987a9d4141",
+  "vst/src/soc_core.cpp": "8a7fced154312c85c9f28e8b97e8b32c1c4241cb1bc9a1698e6ddcca8069281d",
   "vst/src/soc_core.h": "e4d5e79546fc16776d7ff80b3e210bbb03cdaf0614e3233281e468b7add47445",
   "vst/src/soc_core_stub.cpp": "aff0589b5d776d2a3a6c54780523afbae19388d24d09a6a2ebd24338c951a383",
-  "vst/tests/FROZEN.md": "462708a0352925e7a388c24c733b0ae4c13c19d027bbe637e5c27de0f73ebcbf",
-  "vst/tests/FROZEN_MANIFEST.sha256": "6c3a666d8999f356621490e270eeec7a55b95c050d0190405c95b467bace4a4a",
+  "vst/tests/FROZEN.md": "9d24135ece630c03d4d933c3af8dc221b3c1f1667a1738133c61213e6f119ec4",
+  "vst/tests/FROZEN_MANIFEST.sha256": "ccab72bdc7d06e63197fcc9fcf6c1eb34d20dec97dbfeedbcfb4fe998258f2b3",
   "vst/tests/cpp/Makefile": "4c220b2bd91a05a40cca1777d9201bf6a7263f0c555cacf8107374089f630b3b",
   "vst/tests/cpp/test_core.cpp": "f762859cfcd24c1ae387892aaed11584c1be116c1c3acf3b31820cd95c44b26a",
-  "vst/tests/fixtures/MANIFEST.sha256": "be4bb699f6a30245ba42b449c4ff7d6472e7fd7af485830a8106c5ea8c78cd4a",
+  "vst/tests/fixtures/MANIFEST.sha256": "c7f88eb75b10688eab15a15cb4c66308e0268a433955ae09b9772f03c52268e3",
   "vst/tests/fixtures/candidates.json": "74c9c54de98ac0ea4268a7785455b6a76d9662492c5311be7ebbb664b6cd6d5a",
-  "vst/tests/fixtures/composite.json": "35e63b4ba3f078d5d430fe6c977544d06b0f0fcef5b694d24b9960f966cab27b",
+  "vst/tests/fixtures/composite.json": "eac83fbf81335b1a0ae7b83dcda904da31d1d0973a868989dfcfc262e37dbcf7",
   "vst/tests/fixtures/familiarity.json": "14845f866432fc1ca51d768146d0867c55be0ed15c5c69a34bd5688362aa6228",
-  "vst/tests/fixtures/harmonicity.json": "98e1406a9193267ac95884c55c867b39c76f35911765336438e08ab1eddcfe3c",
-  "vst/tests/fixtures/interference.json": "99392a1385ab5e4b2a4265edb4ce39ec0241e7dc0adc1df5c8b33e2d06d17069",
+  "vst/tests/fixtures/harmonicity.json": "f96a06292bb78294c0fbf424578231f92e94fa09d3cfb0ea0f3bd3dd7d226f04",
+  "vst/tests/fixtures/interference.json": "33b06aadf75c0983e917c06c648afb78067344d8080e5195381b98088d4c2dc0",
   "vst/tests/fixtures/mpe.json": "272c22bd6187de8334382e45c1fba9d10a8e29fb60011d339b996698423f4706",
   "vst/tests/fixtures/rng.json": "c4dd7fe1e365b20c23855ee2caf84e2f1b93bdb81df360b42025b2c3ae163b0c",
-  "vst/tests/fixtures/score_with_candidates.json": "78fac435ac7976407feacde815c7f689258f558f33dbd352668c2f0d31ce6623",
-  "vst/tests/fixtures/streams.json": "2d70ff25dc48a0a99071da2d31db4f0172524b201ec0ad3dd77c7ff3da49467a",
+  "vst/tests/fixtures/score_with_candidates.json": "fd3fcd969b33cafe7c837dfeb313409369a977d0afabbefa58ddd5dd052ddbbe",
+  "vst/tests/fixtures/streams.json": "792cedf452cb7ba8a9e25a7e49db9fc0d72c9a0c979a6543a6ad3cf75a5d072d",
   "vst/tests/fixtures/timbre.json": "1bba89954bc8dcd1c784625ce77150891e31de6f97b1b733749ec558f831732e",
   "vst/tests/make_fixtures.py": "b158ac2b06cad5bfa0f416f6423c5f599763ac59c46253107405cd78afeaf20b",
   "vst/tests/verify_frozen.sh": "cf4b120c0fc615f131bca41bd1928c7046a6fcf75a44b628824f3d9947594c6a",
   "vst/third_party/json.hpp": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
   "vst/tools/embed_counts.py": "7dd570465312b5aeed56c4d8a2398364503f4cca258e061489db2728a7b6b5ed",
-  "ADDENDUM-V3.9-STATUS.md": "written"
+  "ADDENDUM-V3.9-STATUS.md": "474e82211c13b88135cee51d1158c841c2f0520b08b99ef7fdd1d4e7e421ab75",
+  "vst/CMakeLists.txt": "a9212152b796d4cb3c049427c5a073ae1d8163a55e736a91616d5d473e472d37",
+  "vst/README.md": "2584654764cba08ca7edb394ac0592a525579b684034d42ba6874faecf49a15c",
+  "vst/src/PluginProcessor.h": "7cc537ebac4dc42bf0fddce83ce247df0cd288a330d66d46721728a76cb4544a",
+  "vst/src/PluginProcessor.cpp": "84047fd307ea97bb38a33c60e1d5817545b9561c1c97328996b36b9fd90be92d",
+  "vst/src/GeneratorThread.h": "13a11dd1fe01630d3cce753a186cc29cfe86b1c4210d4d9a3d25442a675578a3",
+  "vst/src/GeneratorThread.cpp": "7ec26a43cf264a6970194c2abc820919757b25ee9344b1cf51cb131b64f77e2d",
+  "vst/src/SynthVoice.h": "c13bfef4aba1f6fc464dbbbcea5d2f601318cf209d6bea4ad6cc92e182fc9341",
+  "vst/src/SynthVoice.cpp": "88e5354464f7d6af2f1f8908d7e7a382d2a92844e12ec09196f08ed3c7119d25",
+  "vst/src/MpeOutput.h": "78203d712400ca921c26d8df3445578dd5a5df78e002f0fc1241eccf2c83d1d9",
+  "vst/src/MpeOutput.cpp": "d3a21ce1a0fe5881d82414163702aab380bc4a8ba58feaff1909c5fdb5379159",
+  "vst/src/PluginEditor.h": "5cc65b8ffe8da9f6da3b050ce1ece17171722c28c0c9a86a9057fd428f5df568",
+  "vst/src/PluginEditor.cpp": "dd16802befe17709efa924a5fbd02677c3c4051c7aeee1a561490bdb1fed5bb7",
+  "vst/tests/plugin/test_plugin.cpp": "a29dabd7d3ff6748a78b4045cb89c1704ed5f19150a114439c2b0fefe9a01e95",
+  "vst/tools/offline_render.cpp": "de686c286d1197d545bacd64eaa6ded7f8658c8ddc52ab5c3c498b944d6a39d1"
  },
  "branch": "gen-20260920T202705Z-stream-of-consonance-vst",
  "completed": [
@@ -131,7 +145,7 @@
   "TEST_CHALLENGE.md: free5_t1.6_seed7 stream diverges from note 2 onward due to numpy array-vs-scalar ufunc rounding at familiarity's exact 20-cent boundary. Root-caused, reproduced standalone (spike_05), one fix attempted and reverted (it regressed T-009 and free1_t1.6_seed3). Recommendation: ship as documented (option 3 in the challenge doc) unless the human wants full SC-4 coverage, which needs a Phase 0 scope decision on softening the familiarity boundary by a platform-noise epsilon."
  ],
  "pending": [
-  "S-009 onward (JUCE plugin, generator thread, synth, MPE wiring, editor, host validation, soak, release build): NOT started. Requires JUCE + MSVC + Windows + Ableton Live, none of which exist in this Linux sandbox. Genuinely blocked on environment, not on remaining design work.",
+  "S-009..S-014 implemented and verified on Linux JUCE 8.0.15 (15/15 core, T-015..T-019 green, pluginval strictness 10 exit 0 on Linux VST3). Remaining target gates on Windows: MSVC Release build, Live 12 lane/MPE/save-reload checks, Windows pluginval T-020, full 30-min real-time soak S-016, S-017 release sign-off.",
   "T-013 performance: needs either real-hardware measurement (this sandbox's timing may not be representative) or the D-002 resolution-ladder mitigation applied.",
   "Push f0d2c09 (local HEAD, includes all addendum-adoption work) to qualitycoding/Stream-of-consonance-vst -- blocked on a scoped credential; delivered as stream-of-consonance-vst-update.bundle instead"
  ],
@@ -165,5 +179,32 @@
   "source_tip": "40f3d3a1bfe8917fad3b56bee1190fe7ea1854a2",
   "audited_commit": "d4075852db02391ed0be2a25fd30132728279b99"
  },
- "lesson_store": "qualitycoding/Lessons"
+ "lesson_store": "qualitycoding/Lessons",
+ "plugin_progress": {
+  "steps_code_implemented": [
+   "S-009",
+   "S-010",
+   "S-011",
+   "S-012",
+   "S-013",
+   "S-014",
+   "S-018 (draft README)"
+  ],
+  "juce_sha": "91ad83ae34a81e0833b1a2b0866f54846370ae53",
+  "verified_venue": "Linux x86-64 JUCE 8.0.15 (venue substitution logged in vst/DEVIATIONS.md)",
+  "linux_results": {
+   "core": "15/15",
+   "plugin_tests": "T-015..T-019 all PASS",
+   "s011_correlation": 1.0,
+   "pluginval_linux_strictness_10_exit": 0,
+   "t019_60s_underruns": 0,
+   "t019_gen_cpu": 0.093
+  },
+  "target_windows_gates_pending": [
+   "MSVC x64 Release VST3",
+   "Ableton Live 12 lanes/save-reload/MPE routing",
+   "Windows pluginval T-020",
+   "30-min real-time soak S-016"
+  ]
+ }
 }

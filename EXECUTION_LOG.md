@@ -39,3 +39,24 @@ Oracle PR #6 (D-918 in Stream-of-consonance) added `TOLERANCE_MARGIN_CENTS = 1e-
 oracle `main` at `da2852d`. Submodule pin bumped `12ab82f` → `da2852d`; matching `+ 1e-9` margin applied in C++
 `chordTypeFromCents` (`soc_core.cpp`); fixtures regenerated and `FROZEN_MANIFEST.sha256` re-issued. C++ core suite:
 15/15 pass (1036/1036 checks, exit 0), T-013 28.16 ms, frozen verify script OK.
+
+## S-009…S-014 implementation + Linux JUCE verification (2026-12-22, branch `feat/plugin-s009-s014`)
+JUCE 8.0.15 SHA recorded: `91ad83ae34a81e0833b1a2b0866f54846370ae53` (S-002 pin verified). Implemented
+`vst/CMakeLists.txt` (VST3 + Standalone, exact plan flags, `JUCE_VST3_CAN_REPLACE_VST2=0` before `add_subdirectory`),
+`PluginProcessor.{h,cpp}` (APVTS normative parameters, Note/Frequency switch, ppq note clock, restart/locate RNG reset,
+start latch A-003, pending indicator), `GeneratorThread.{h,cpp}` (`juce::Thread`, `AbstractFifo` ring 8, lookahead 2,
+sequence-indexed target slots, epoch-rebuild of scorer on restart/mode change, atomic underrun counter),
+`SynthVoice.{h,cpp}` (JUCE-free additive voice, shared-timbre assertion at construction, 20 ms attack / 250 ms release,
+4-note window), `MpeOutput.{h,cpp}` (RPN 6 = 15 members + RPN 0 = ±2, channels 2–16, `encodeMpe` bends, Standard 8192),
+`PluginEditor.{h,cpp}` (APVTS Slider/ComboBox/Button attachments, greying of inactive start control, realised
+consonance and underrun readouts).
+- Red-verified plugin tests on S-009 skeleton (`vst/.checkpoints/plugin_tests_red.txt`): T-016/17/18/19 failed red,
+  T-015 passed red. Full green run on Linux JUCE 8.0.15 (`plugin_tests_green.txt`): T-015, T-016, T-017, T-018, T-019
+  all PASS (T-018 two 60 s automated bounces bit-identical; T-019 60 s real-time 0 underruns, 9.3% CPU).
+- S-011 correlation: **1.00000000** vs oracle `render.py` on fixture stream (D-logged reference substitution).
+- `verify_frozen.sh` OK; frozen core suite **15/15 pass** (`soc_core.h` and `test_core.cpp` untouched).
+- Still pending on target Windows host (NOT claimed passed): MSVC Release x64 build, Live 12 lane list & MPE routing
+  & save/reload, Windows pluginval, full 30-min real-time soak (S-016), S-017 release sign-off, S-RETRO/S-KNOW G-003.
+
+- `pluginval --strictness-level 10` on the Linux VST3 (`xvfb-run -a -s "-ac"`): **exit 0, SUCCESS** — logged in
+  `vst/.checkpoints/pluginval_linux_output.txt` (Linux venue only; Windows pluginval + Live checks still open for T-020).
